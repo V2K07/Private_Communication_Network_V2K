@@ -4,7 +4,7 @@
 
 This project outlines the architecture and implementation steps for establishing a **secure, isolated communication system that is harder to trace**. The primary objective is to replicate the core anonymity principles of Tor/I2P but confine the network to a small, trusted set of user-controlled nodes.
 
-The network is specifically designed for **concealment from external entities**, mainly the Internet Service Provider (ISP) at the entry point, which should not be able to read the traffic or see its final destination. It does not make the traffic untraceable: the VPN provider and any server host can still see connections and timing. See the [Threat Model](#threat-model).
+The network is specifically designed for **concealment from external entities**, including Internet Service Providers (ISPs), the VPN provider, server hosts, and anyone watching traffic widely. The current design meets this goal only for the ISP at the entry point, which should not be able to read the traffic or see its final destination. It does not make the traffic untraceable: the VPN provider and any server host can still see connections and timing. See the [Threat Model](#threat-model).
 
 ---
 
@@ -35,7 +35,15 @@ The Private Onion Network relies on three core security pillars to protect the c
 
 ## 🎯 Threat Model
 
-> **Assumption to confirm:** This section assumes the main party to hide from is the **ISP at the entry point** (Node A), plus anyone watching that local network. The VPN provider and server hosts are treated as parties that are trusted not to investigate, not as parties the network hides from.
+### Who it should hide from
+
+| Party | Does the current design achieve it? |
+| :--- | :--- |
+| **ISP and local network at the entry point** (Node A) | **Largely.** They see only a VPN connection, its timing and its volume |
+| **VPN provider and server hosts** | **No.** End-to-end encryption hides content from the network, but these parties still see connections and timing, and hold account records |
+| **Someone watching traffic widely**, such as at several ISPs or hosts at once | **No.** A small network with one owner cannot hide timing patterns or who the traffic belongs to |
+
+The last two are goals, not properties of this design. Closing the gap would mean relying on relays run by many independent operators and shared by many users, as the public Tor and I2P networks do. Even those do not fully protect against someone who can watch both ends of a connection.
 
 ### Who can still see what
 
